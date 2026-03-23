@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+data/fact_checker.db
+.env
+*.bat

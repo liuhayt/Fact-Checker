@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Fact-Checker — Проверка утверждения{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Проверка достоверности</h1>
+    <p class="subtitle">Введите текстовое утверждение — система проанализирует его с помощью методов NLP и оценит достоверность.</p>
+</section>
+
+<section class="check-form">
+    <form action="{{ url_for('check') }}" method="POST" id="checkForm">
+        <div class="form-group">
+            <label for="text">Утверждение для проверки</label>
+            <textarea
+                id="text"
+                name="text"
+                rows="5"
+                placeholder="Например: Учёные доказали, что 5G-вышки вызывают рак. Срочно расскажите всем!"
+                maxlength="2000"
+                required
+            ></textarea>
+            <div class="char-counter"><span id="charCount">0</span> / 2000</div>
+        </div>
+        <button type="submit" class="btn-primary" id="submitBtn">
+            <span class="btn-text">Проверить</span>
+            <span class="btn-loader" style="display:none;">Анализирую...</span>
+        </button>
+    </form>
+</section>
+
+<section class="features">
+    <h2>Что анализирует система</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">NER</div>
+            <h3>Именованные сущности</h3>
+            <p>Персоны, места, организации, даты — с помощью библиотеки Natasha</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">POS</div>
+            <h3>Морфологический анализ</h3>
+            <p>Лемматизация и определение частей речи через pymorphy3</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">+/-</div>
+            <h3>Тональность</h3>
+            <p>Позитивная, негативная или нейтральная окраска текста</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">!</div>
+            <h3>Маркеры фейков</h3>
+            <p>Кликбейт, манипуляции, необоснованные обобщения</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

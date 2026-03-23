@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}История проверок — Fact-Checker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>История проверок</h1>
+    <p class="subtitle">Все ранее проверенные утверждения</p>
+</section>
+
+{% if checks %}
+<div class="history-list">
+    {% for item in checks %}
+    <div class="history-card verdict-border-{{ item.verdict }}">
+        <div class="history-meta">
+            <span class="history-date">{{ item.created_at }}</span>
+            <span class="history-score score-badge-{{ item.verdict }}">{{ item.score }}%</span>
+        </div>
+        <p class="history-text">{{ item.text[:200] }}{% if item.text|length > 200 %}...{% endif %}</p>
+        <div class="history-footer">
+            <span class="verdict-label verdict-{{ item.verdict }}">{{ item.verdict }}</span>
+            <span class="sentiment-small">Тональность: {{ item.sentiment }}</span>
+            <a href="{{ url_for('history_detail', check_id=item.id) }}" class="btn-small">Подробнее</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>История пустая. Проверьте первое утверждение!</p>
+    <a href="{{ url_for('index') }}" class="btn-primary">Проверить</a>
+</div>
+{% endif %}
+{% endblock %}

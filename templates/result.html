@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Результат проверки — Fact-Checker{% endblock %}
+
+{% block content %}
+<section class="result-header">
+    <h1>Результат проверки</h1>
+    <div class="checked-text">
+        <p class="label">Проверяемое утверждение:</p>
+        <blockquote>{{ result.text }}</blockquote>
+    </div>
+</section>
+
+<!-- Главный блок с оценкой -->
+<section class="verdict-block verdict-{{ result.verdict }}">
+    <div class="score-circle score-{{ result.verdict }}">
+        <span class="score-number">{{ result.score }}</span>
+        <span class="score-label">%</span>
+    </div>
+    <div class="verdict-info">
+        <h2 class="verdict-text">
+            {% if result.verdict == 'достоверно' %}
+                Вероятно достоверно
+            {% elif result.verdict == 'сомнительно' %}
+                Сомнительное утверждение
+            {% else %}
+                Вероятно недостоверно
+            {% endif %}
+        </h2>
+        <div class="progress-bar-wrap">
+            <div class="progress-bar progress-{{ result.verdict }}" style="width: {{ result.score }}%"></div>
+        </div>
+        <p class="score-description">
+            Оценка достоверности: <strong>{{ result.score }}%</strong> &mdash;
+            {% if result.score >= 70 %}
+                признаки фейка не обнаружены или минимальны.
+            {% elif result.score >= 40 %}
+                обнаружены некоторые признаки недостоверности.
+            {% else %}
+                обнаружены явные признаки манипуляции или фейка.
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<div class="details-grid">
+
+    <!-- Тональность -->
+    <section class="detail-card">
+        <h3>Тональность</h3>
+        <div class="sentiment sentiment-{{ result.sentiment }}">
+            {% if result.sentiment == 'позитивная' %}
+                + Позитивная
+            {% elif result.sentiment == 'негативная' %}
+                - Негативная
+            {% else %}
+                = Нейтральная
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Найденные сущности -->
+    <section class="detail-card">
+        <h3>Именованные сущности</h3>
+        {% set ents = result.entities %}
+        {% if ents.persons or ents.locations or ents.organizations or ents.dates or ents.money %}
+            <ul class="entities-list">
+                {% for name in ents.persons %}
+                    <li><span class="tag tag-person">Персона</span> {{ name }}</li>
+                {% endfor %}
+                {% for loc in ents.locations %}
+                    <li><span class="tag tag-location">Место</span> {{ loc }}</li>
+                {% endfor %}
+                {% for org in ents.organizations %}
+                    <li><span class="tag tag-org">Организация</span> {{ org }}</li>
+                {% endfor %}
+                {% for date in ents.dates %}
+                    <li><span class="tag tag-date">Дата</span> {{ date }}</li>
+                {% endfor %}
+                {% for money in ents.money %}
+                    <li><span class="tag tag-money">Сумма</span> {{ money }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Конкретные сущности не найдены.</p>
+        {% endif %}
+    </section>
+
+    <!-- Маркеры недостоверности -->
+    <section class="detail-card full-width">
+        <h3>Маркеры недостоверности</h3>
+        {% if result.markers %}
+            {% for category, data in result.markers.items() %}
+                <div class="marker-group">
+                    <p class="marker-desc">{{ data.description }}</p>
+                    <div class="marker-tags">
+                        {% for word in data.found %}
+                            <span class="marker-tag">{{ word }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="muted">Маркеры фейков не обнаружены.</p>
+        {% endif %}
+    </section>
+
+</div>
+
+<!-- Анализ от Claude AI -->
+{% if result.claude_analysis %}
+<section class="detail-card full-width claude-block">
+    <h3>Анализ Claude AI</h3>
+    <p class="claude-text">{{ result.claude_analysis }}</p>
+</section>
+{% endif %}
+
+<div class="result-actions">
+    <a href="{{ url_for('index') }}" class="btn-primary">Проверить другое</a>
+    <a href="{{ url_for('history') }}" class="btn-secondary">История проверок</a>
+</div>
+{% endblock %}
